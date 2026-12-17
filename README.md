@@ -1,9 +1,28 @@
 # Dotfiles
 
 ## Install
+Managed with [chezmoi](https://www.chezmoi.io); `nix develop` provides chezmoi, age, the 1Password CLI and gpg.
+
 ```
-curl --fail --silent --output ~/bootstrap https://raw.githubusercontent.com/kusold/dotfiles/master/bin/bootstrap && bash ~/bootstrap &&& rm ~/bootstrap
+curl --fail --silent --output ~/bootstrap https://raw.githubusercontent.com/kusold/dotfiles/main/home/bin/bootstrap && bash ~/bootstrap && rm ~/bootstrap
 ```
+
+Or by hand:
+
+```
+git clone https://github.com/kusold/dotfiles ~/code/github.com/kusold/dotfiles
+cd ~/code/github.com/kusold/dotfiles
+# Personal machines only: restore the age key that decrypts the fonts.
+mkdir -p ~/.config/chezmoi && chmod 700 ~/.config/chezmoi
+nix develop -c op document get "chezmoi age key (personal)" --vault Dotfiles --out-file ~/.config/chezmoi/key-personal.txt && chmod 600 ~/.config/chezmoi/key-personal.txt
+nix develop -c chezmoi init --source . --apply
+```
+
+## Day to day
+- Edit files under `home/`, then `chezmoi diff` and `chezmoi apply` (or `chezmoi edit --apply <target>`).
+- An app rewrote its config (lazy-lock.json, zed, gh)? `chezmoi re-add` pulls it back into `home/`.
+- Secrets live in 1Password (`Dotfiles` vault, personal and work accounts). Add one with `scripts/dotfiles-secret add <personal|work> <file>`. The work machine only renders work secrets; every other machine only personal ones.
+- Large private binaries (fonts) are age-encrypted to a post-quantum key: `chezmoi add --encrypt`.
 
 ## Terminal Colors
 I use the excellent [base16](https://github.com/chriskempson/base16) package for colors. My favorite theme is [eighties](http://chriskempson.github.io/base16/#eighties)

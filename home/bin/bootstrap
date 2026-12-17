@@ -1,4 +1,8 @@
 #! /usr/bin/env bash
+# Fresh-machine setup: clone the dotfiles and apply them with chezmoi from nix.
+set -euo pipefail
+
+SRC="$HOME/code/github.com/kusold/dotfiles"
 
 if [ -x "$(command -v xcode-select)" ] && [ -z "$(xcode-select -p 2> /dev/null)" ]; then
   echo "install xcode cli tools"
@@ -13,7 +17,9 @@ if [ -x "$(command -v xcode-select)" ] && [ -z "$(xcode-select -p 2> /dev/null)"
   done
 fi
 
-curl --silent --fail --location --output ~/yadm https://github.com/TheLocehiliosan/yadm/raw/master/yadm
-chmod a+x ~/yadm
-echo "~/yadm clone https://github.com/kusold/dotfiles.git"
+command -v nix >/dev/null || { echo "install nix first: https://determinate.systems/nix-installer/" >&2; exit 1; }
 
+[ -d "$SRC/.git" ] || git clone https://github.com/kusold/dotfiles.git "$SRC"
+cd "$SRC"
+echo "Personal machine? Restore the age key first (see README), then:"
+echo "  nix develop -c chezmoi init --source \"$SRC\" --apply"
