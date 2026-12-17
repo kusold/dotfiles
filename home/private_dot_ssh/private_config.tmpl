@@ -4,20 +4,20 @@
 Include "~/.config/rex/ssh_config"
 
 Host *
-{% if yadm.os == "Darwin" %}
+{{- if eq .chezmoi.os "darwin" }}
   UseKeychain yes
-{% endif %}
+{{- end }}
   AddKeysToAgent yes
+{{- if .work }}
 
-{% if yadm.hostname == "mq-m-mkusold" %}
 Host github.marqeta.com
   IdentityFile ~/.ssh/mkusold@mq-m-mkusold-2026-12-17T07:16:55-0700
   IdentitiesOnly yes
 
 Host github.com
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+{{- end }}
 
-{% endif %}
 Host truenas.local
 	# Recommended by restic for sftp: https://restic.readthedocs.io/en/latest/030_preparing_a_new_repo.html#sftp
 	ServerAliveInterval 60

@@ -1,0 +1,15 @@
+{{- /* Rendered into ~/.config/chezmoi/chezmoi.toml by `chezmoi init`. */ -}}
+{{- $work := eq .chezmoi.hostname "mq-m-mkusold" -}}
+{{- $scope := ternary "work" "personal" $work -}}
+# Edit the repo in place instead of a copy under ~/.local/share/chezmoi.
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
+# age is only used for large binaries (fonts). Secrets come from 1Password.
+encryption = "age"
+[age]
+  identity = {{ joinPath .chezmoi.homeDir (printf ".config/chezmoi/key-%s.txt" $scope) | quote }}
+  recipientsFile = {{ joinPath .chezmoi.workingTree (printf "age-recipients/%s.txt" $scope) | quote }}
+
+[data]
+  # The work machine is semi-trusted: it gets work secrets only.
+  work = {{ $work }}
