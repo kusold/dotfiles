@@ -24,7 +24,8 @@ djui/alias-tips kind:defer
 #
 
 #romkatv/powerlevel10k kind:fpath
-romkatv/powerlevel10k
+# Only loaded when p10k is the selected prompt (see ZSH_PROMPT in .zshrc).
+romkatv/powerlevel10k conditional:_prompt_is_p10k
 
 tinted-theming/tinted-shell
 

@@ -1,7 +1,27 @@
+# Prompt selection. Switch with `prompt-switch` (interactive picker).
+# Available prompts; the first is the default. To add one, list it here and
+# initialize it at the end of this file.
+typeset -ga ZSH_PROMPTS=(starship p10k)
+# The choice persists in $XDG_STATE_HOME/zsh/prompt; `ZSH_PROMPT=p10k zsh`
+# overrides it for one shell. Unknown values use the default. Falls back to p10k
+# if starship isn't installed (warning only when starship was chosen explicitly).
+if [[ -z "$ZSH_PROMPT" && -r "${XDG_STATE_HOME:-$HOME/.local/state}/zsh/prompt" ]]; then
+  ZSH_PROMPT=$(<"${XDG_STATE_HOME:-$HOME/.local/state}/zsh/prompt")
+fi
+(( ${ZSH_PROMPTS[(Ie)$ZSH_PROMPT]} )) || ZSH_PROMPT=
+if [[ ${ZSH_PROMPT:-$ZSH_PROMPTS[1]} == starship ]] && (( ! $+commands[starship] )); then
+  [[ -n $ZSH_PROMPT ]] && print -u2 "zsh: starship is not installed; using powerlevel10k"
+  ZSH_PROMPT=p10k
+fi
+ZSH_PROMPT=${ZSH_PROMPT:-$ZSH_PROMPTS[1]}
+# Keep a one-off `ZSH_PROMPT=... zsh` override from leaking into child shells.
+typeset +x ZSH_PROMPT
+function _prompt_is_p10k { [[ $ZSH_PROMPT == p10k ]] }
+
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.config/zsh/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
-if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
+if _prompt_is_p10k && [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
@@ -122,16 +142,21 @@ fi
 
 [[ ${ZPROFILE:-0} -eq 0 ]] || { unset ZPROFILE && zprof }
 
-# To customize prompt, run `p10k configure` or edit ~/.config/zsh/.p10k.zsh.
-[[ ! -f ~/.config/zsh/.p10k.zsh ]] || source ~/.config/zsh/.p10k.zsh
+if _prompt_is_p10k; then
+  # To customize prompt, run `p10k configure` or edit ~/.config/zsh/.p10k.zsh.
+  [[ ! -f ~/.config/zsh/.p10k.zsh ]] || source ~/.config/zsh/.p10k.zsh
 
-# Re-source p10k config when terminal width crosses the narrow/wide threshold
-# (e.g., attaching to tmux from a phone vs desktop).
-_p10k_responsive_last=$COLUMNS
-TRAPWINCH() {
-  local threshold=60
-  if (( (COLUMNS < threshold) != (_p10k_responsive_last < threshold) )); then
-    [[ -f ~/.config/zsh/.p10k.zsh ]] && source ~/.config/zsh/.p10k.zsh
-  fi
+  # Re-source p10k config when terminal width crosses the narrow/wide threshold
+  # (e.g., attaching to tmux from a phone vs desktop).
   _p10k_responsive_last=$COLUMNS
-}
+  TRAPWINCH() {
+    local threshold=60
+    if (( (COLUMNS < threshold) != (_p10k_responsive_last < threshold) )); then
+      [[ -f ~/.config/zsh/.p10k.zsh ]] && source ~/.config/zsh/.p10k.zsh
+    fi
+    _p10k_responsive_last=$COLUMNS
+  }
+elif [[ $ZSH_PROMPT == starship && "$TERM" != "dumb" ]]; then
+  # Uses starship defaults unless ~/.config/starship.toml exists.
+  eval "$(starship init zsh)"
+fi
