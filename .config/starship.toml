@@ -1,0 +1,34 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Starship defaults, plus the overrides below. Languages stay at defaults.
+
+# Starship 1.27's default $all, with its git/hg/pijul/fossil modules replaced by
+# $vcs ($all never includes $vcs, so jj would not show). Modules added in newer
+# Starship releases won't show until added here.
+format = """
+$username$hostname$localip$shlvl$singularity$kubernetes$nats$directory$vcsh\
+$vcs$docker_context$package$bun$c$cmake$cobol$cpp$daml$dart$deno$dotnet\
+$elixir$elm$erlang$fennel$fortran$gleam$golang$gradle$haskell$haxe$helm$java\
+$julia$kotlin$lua$maven$mojo$nim$nodejs$ocaml$odin$opa$perl$php$pulumi\
+$purescript$python$quarto$raku$rlang$red$ruby$rust$scala$solidity$swift\
+$terraform$typst$vlang$vagrant$xmake$zig$buf$guix_shell$nix_shell$conda$pixi\
+$meson$spack$memory_usage$aws$gcloud$openstack$azure$direnv$env_var$mise\
+$crystal$custom$sudo$cmd_duration$line_break$jobs$battery$time$status\
+$container$netns$os$shell$character
+"""
+
+# jj first so colocated jj repos show jj, then Starship's default order.
+[vcs]
+order = ["jj", "git", "hg", "pijul", "fossil"]
+
+# Show the exit code of a failed command.
+[status]
+disabled = false
+
+# Show whether the current .envrc is loaded and allowed.
+[direnv]
+disabled = false
+
+# Detect `nix shell` / `nix develop` too, not just `nix-shell`.
+[nix_shell]
+heuristic = true
