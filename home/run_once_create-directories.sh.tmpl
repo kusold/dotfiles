@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Directories tools expect to exist (formerly yadm's directories.sh/home.sh bootstraps).
+set -eu
+dest={{ .chezmoi.destDir | quote }}
+mkdir -p "$dest/Development/go" "$dest/.cache/npm" "$dest/.cache/node-gyp"
