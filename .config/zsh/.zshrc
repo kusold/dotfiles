@@ -108,7 +108,19 @@ fi
 alias myip="curl https://icanhazip.com"
 alias weather="~/dotfiles/ansiweather/ansiweather"
 alias ssh-keygen-strong-rsa='ssh-keygen -t rsa -b 4096 -C "$(whoami)@$(hostname)-$(date +%Y-%m-%dT%H:%M:%S%z)" -f "$HOME/.ssh/$(whoami)@$(hostname)-$(date +%Y-%m-%dT%H:%M:%S%z)"'
-alias ssh-keygen-strong='ssh-keygen -t ed25519 -C "$(whoami)@$(hostname)-$(date +%Y-%m-%dT%H:%M:%S%z)" -f "$HOME/.ssh/$(whoami)@$(hostname)-$(date +%Y-%m-%dT%H:%M:%S%z)"'
+alias ssh-keygen-strong-ed25519='ssh-keygen -t ed25519 -C "$(whoami)@$(hostname)-$(date +%Y-%m-%dT%H:%M:%S%z)" -f "$HOME/.ssh/$(whoami)@$(hostname)-$(date +%Y-%m-%dT%H:%M:%S%z)"'
+# Post-quantum hybrid (ML-DSA-44 + Ed25519) signature key. Needs OpenSSH >= 10.6:
+# 10.4/10.5 only ship the experimental "@openssh.com" variant, whose keys must be
+# regenerated after upgrading, so fall back to ed25519 there.
+ssh-keygen-strong() {
+  local name="$(whoami)@$(hostname)-$(date +%Y-%m-%dT%H:%M:%S%z)" type=mldsa44-ed25519
+  if ! ssh -Q key 2>/dev/null | grep -qx 'ssh-mldsa44-ed25519'; then
+    echo "ssh-keygen-strong: $(ssh -V 2>&1) lacks ssh-mldsa44-ed25519 (needs OpenSSH >= 10.6); using ed25519" >&2
+    type=ed25519
+  fi
+  mkdir -p -m 700 "$HOME/.ssh" || return
+  ssh-keygen -t "$type" -C "$name" -f "$HOME/.ssh/$name" "$@"
+}
 alias backup-to-nas='rsync --archive --delete --progress --exclude-from="$HOME/dotfiles/rsync_exclude.txt" --verbose $HOME/ admin@coruscant:/share/Backups/$HOST'
 
 # Load private environment files
