@@ -1,3 +1,0 @@
-#! /usr/bin/env bash
-
-chmod 750 $HOME/bin/auth0-*
