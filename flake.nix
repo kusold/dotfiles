@@ -32,7 +32,16 @@
             pkgs.rage # age format; rage-keygen --pq for ML-KEM-768 + X25519 keys
             pkgs._1password-cli
             pkgs.gnupg # only for scripts/dotfiles-secret migrate-yadm
+            pkgs.prek # pre-commit hooks (.pre-commit-config.yaml)
+            pkgs.gitleaks # secret scanner; .gitleaks.toml
           ];
+          # Install the gitleaks pre-commit hook, so a fresh clone is guarded
+          # from its first `nix develop`. Idempotent.
+          shellHook = ''
+            if git rev-parse --git-dir >/dev/null 2>&1; then
+              prek install --quiet >/dev/null 2>&1 || echo "warning: prek install failed" >&2
+            fi
+          '';
         };
       });
     };

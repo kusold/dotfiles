@@ -1,0 +1,4 @@
+# Known findings in old history, so full-history scans stay green.
+# Each line is a gitleaks fingerprint (commit:file:rule:line), not a secret.
+7e78f8de18bc8911423a5fd7343246674d93eee9:tor/torrc:generic-api-key:60
+b1201b202bae6b66fd900b4387ba09e180e50cbc:ansiweatherrc:generic-api-key:1

@@ -1,0 +1,7 @@
+# Hooks run by prek (https://prek.j178.dev), a pre-commit drop-in.
+# `nix develop` installs them into .git/hooks; or run `prek install` once.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks

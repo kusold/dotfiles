@@ -8,7 +8,8 @@ This repo is a [chezmoi](https://www.chezmoi.io) source directory. `.chezmoiroot
 - `home/.chezmoi.toml.tmpl`: per-machine config. `.work` is true on the semi-trusted work machine.
 - `home/.chezmoidata/secrets.toml`: which targets are secrets, by scope. Add secrets with `scripts/dotfiles-secret`, never by committing their content.
 - `linked/`: files `$HOME` symlinks to through `symlink_` templates. Editing the target edits the repo.
-- `flake.nix`: `nix develop` gives chezmoi, rage, op and gpg; `nix flake check` runs `scripts/check-render`.
+- `flake.nix`: `nix develop` gives chezmoi, rage, op, gpg, prek and gitleaks, and installs the prek pre-commit hook; `nix flake check` runs `scripts/check-render`.
+- Secret scanning: the prek hook runs gitleaks (`.gitleaks.toml`) on every commit, and `.github/workflows/secrets.yml` runs gitleaks and TruffleHog in CI. Never bypass the hook with `--no-verify`; if it flags a real secret, move it to 1Password. `.gitleaksignore` is only for fingerprints of old, already-public history.
 
 ## Testing changes
 

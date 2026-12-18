@@ -1,0 +1,14 @@
+# gitleaks config: the default ruleset plus rules for secrets this repo handles.
+# Used by the prek pre-commit hook and the secrets workflow.
+title = "kusold/dotfiles"
+
+[extend]
+useDefault = true
+
+# The default age-secret-key rule only knows classic X25519 keys. The machine
+# keys here are post-quantum (rage-keygen --pq: ML-KEM-768 + X25519).
+[[rules]]
+id = "age-pq-secret-key"
+description = "Post-quantum age secret key"
+regex = '''AGE-SECRET-KEY-PQ-1[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{58}'''
+keywords = ["age-secret-key-pq-"]
