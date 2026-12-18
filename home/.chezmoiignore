@@ -1,15 +1,9 @@
-{{- $own := ternary .secrets.work .secrets.personal .work -}}
 {{- $other := ternary .secrets.personal .secrets.work .work -}}
 
 # Never render the other scope's secrets on this machine.
 {{ range $other.files }}{{ . }}
 {{ end }}
 
-{{- if not (lookPath "op") }}
-# 1Password CLI missing: skip this scope's secrets instead of failing.
-{{ range $own.files }}{{ . }}
-{{ end }}
-{{- end }}
 
 {{- if or .work (ne .chezmoi.os "darwin") (not (stat (joinPath .chezmoi.homeDir ".config/chezmoi/key-personal.txt"))) }}
 # Commercial fonts are age-encrypted to the personal key, macOS only.
