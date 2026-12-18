@@ -4,7 +4,7 @@
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
   outputs =
-    { nixpkgs, ... }:
+    { self, nixpkgs, ... }:
     let
       systems = [ "aarch64-darwin" "x86_64-darwin" "aarch64-linux" "x86_64-linux" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f (import nixpkgs {
@@ -14,6 +14,17 @@
       }));
     in
     {
+      # Render every scope on every OS with --skip-secrets; fails on template errors.
+      checks = forAll (pkgs: {
+        render = pkgs.runCommandLocal "dotfiles-check-render"
+          { nativeBuildInputs = [ pkgs.chezmoi ]; }
+          ''
+            export HOME=$TMPDIR
+            bash ${./scripts/check-render} ${self}
+            touch $out
+          '';
+      });
+
       devShells = forAll (pkgs: {
         default = pkgs.mkShellNoCC {
           packages = [

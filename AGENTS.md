@@ -7,15 +7,17 @@ This repo is a [chezmoi](https://www.chezmoi.io) source directory. `.chezmoiroot
 - `home/`: dotfiles under chezmoi source names (`dot_`, `private_`, `executable_`, `.tmpl`). Never edit files in `$HOME` and expect them to reach the repo; edit `home/` or run `chezmoi re-add`.
 - `home/.chezmoi.toml.tmpl`: per-machine config. `.work` is true on the semi-trusted work machine.
 - `home/.chezmoidata/secrets.toml`: which targets are secrets, by scope. Add secrets with `scripts/dotfiles-secret`, never by committing their content.
-- `flake.nix`: `nix develop` gives chezmoi, rage, op and gpg.
+- `flake.nix`: `nix develop` gives chezmoi, rage, op and gpg; `nix flake check` runs `scripts/check-render`.
 
 ## Testing changes
 
-Never `chezmoi apply` to, or `chezmoi add` from, the real `$HOME` while testing. Isolate every chezmoi run in a scratch dir:
+Run `scripts/check-render` (or `nix flake check`) after any change under `home/`. It renders both scopes on darwin and linux with `--skip-secrets`, in a temp dir, and fails on template errors and on secret stubs missing from `secrets.toml`.
+
+Never `chezmoi apply` to, or `chezmoi add` from, the real `$HOME` while testing. To inspect output, isolate the run in a scratch dir:
 
 ```
 S=$(mktemp -d)
-chezmoi execute-template --init --source . --promptBool 'Is this the semi-trusted work machine=false' \
+chezmoi execute-template --init --source . --override-data '{"work":false,"opAccount":""}' \
   < home/.chezmoi.toml.tmpl > "$S/chezmoi.toml"
 chezmoi --source . --config "$S/chezmoi.toml" --persistent-state "$S/state.boltdb" \
   --destination "$S/dst" --skip-secrets apply
