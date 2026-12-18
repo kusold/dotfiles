@@ -23,6 +23,21 @@ useBuiltinAge = false
   # The 1Password app's biometric integration signs in; don't put a session token on argv.
   prompt = false
 
+[add]
+  # Refuse `chezmoi add` of anything that looks like a credential; real
+  # secrets go to 1Password via scripts/dotfiles-secret.
+  secrets = "error"
+
+[edit]
+  # $VISUAL is `code`, which returns at once without --wait.
+  command = "nvim"
+
+# Don't print run_ script bodies in diff and status.
+[diff]
+  exclude = ["scripts"]
+[status]
+  exclude = ["scripts"]
+
 [data]
   # The work machine is semi-trusted: it gets work secrets only.
   work = {{ $work }}
