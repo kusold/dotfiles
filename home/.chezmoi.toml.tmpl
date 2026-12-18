@@ -7,6 +7,7 @@
 {{- end -}}
 {{- $work := promptBoolOnce . "work" "Is this the semi-trusted work machine" (eq $name "mq-m-mkusold") -}}
 {{- $scope := ternary "work" "personal" $work -}}
+{{- $opAccount := promptStringOnce . "opAccount" (printf "1Password account for this machine's %s secrets (e.g. my.1password.com)" $scope) "" -}}
 # Edit the repo in place instead of a copy under ~/.local/share/chezmoi.
 sourceDir = {{ .chezmoi.workingTree | quote }}
 
@@ -41,3 +42,6 @@ useBuiltinAge = false
 [data]
   # The work machine is semi-trusted: it gets work secrets only.
   work = {{ $work }}
+  # 1Password account (sign-in address, email or account ID) holding this
+  # scope's "Dotfiles" vault. Each machine knows only its own scope's account.
+  opAccount = {{ $opAccount | quote }}
