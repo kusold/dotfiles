@@ -1,15 +1,27 @@
 {{- /* Rendered into ~/.config/chezmoi/chezmoi.toml by `chezmoi init`. */ -}}
-{{- $work := eq .chezmoi.hostname "mq-m-mkusold" -}}
+{{- /* Asked once, then kept in [data]. The default comes from ComputerName on macOS
+       (hostname follows the network there) and from the hostname elsewhere. */ -}}
+{{- $name := .chezmoi.hostname -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $name = output "scutil" "--get" "ComputerName" | trim -}}
+{{- end -}}
+{{- $work := promptBoolOnce . "work" "Is this the semi-trusted work machine" (eq $name "mq-m-mkusold") -}}
 {{- $scope := ternary "work" "personal" $work -}}
 # Edit the repo in place instead of a copy under ~/.local/share/chezmoi.
 sourceDir = {{ .chezmoi.workingTree | quote }}
 
 # age format, via rage, only for large binaries (fonts). Secrets come from 1Password.
+# Fail if rage is missing instead of silently using chezmoi's built-in age.
 encryption = "age"
+useBuiltinAge = false
 [age]
   command = "rage"
   identity = {{ joinPath .chezmoi.homeDir (printf ".config/chezmoi/key-%s.txt" $scope) | quote }}
   recipientsFile = {{ joinPath .chezmoi.workingTree (printf "age-recipients/%s.txt" $scope) | quote }}
+
+[onepassword]
+  # The 1Password app's biometric integration signs in; don't put a session token on argv.
+  prompt = false
 
 [data]
   # The work machine is semi-trusted: it gets work secrets only.
