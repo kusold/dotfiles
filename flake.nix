@@ -18,7 +18,7 @@
         default = pkgs.mkShellNoCC {
           packages = [
             pkgs.chezmoi
-            pkgs.age # age-keygen -pq for post-quantum keys
+            pkgs.rage # age format; rage-keygen --pq for ML-KEM-768 + X25519 keys
             pkgs._1password-cli
             pkgs.gnupg # only for scripts/dotfiles-secret migrate-yadm
           ];
