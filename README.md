@@ -1,24 +1,31 @@
 # Dotfiles
 
 ## Install
-Managed with [chezmoi](https://www.chezmoi.io); `nix develop` provides chezmoi, rage, the 1Password CLI and gpg.
+Managed with [chezmoi](https://www.chezmoi.io); `nix develop` provides chezmoi, rage, the 1Password CLI and gpg for day-to-day work. To set up a fresh machine, no prerequisites beyond curl and git:
 
 ```
 curl --fail --silent --output ~/bootstrap https://raw.githubusercontent.com/kusold/dotfiles/main/scripts/bootstrap && bash ~/bootstrap && rm ~/bootstrap
 ```
+
+It installs the [chezmoi binary](https://www.chezmoi.io/install/) via chezmoi's official install script, clones the repo, and applies everything except 1Password secrets and the age-encrypted fonts; on a Mac it also installs [Homebrew](https://brew.sh).
 
 Or by hand:
 
 ```
 git clone https://github.com/kusold/dotfiles ~/code/github.com/kusold/dotfiles
 cd ~/code/github.com/kusold/dotfiles
-# Personal machines only: restore the age key that decrypts the fonts.
-mkdir -p ~/.config/chezmoi && chmod 700 ~/.config/chezmoi
-nix develop -c op document get "chezmoi age key (personal)" --vault Dotfiles --out-file ~/.config/chezmoi/key-personal.txt && chmod 600 ~/.config/chezmoi/key-personal.txt
-nix develop -c chezmoi init --source . --apply
+sh -c "$(curl -fsLS https://get.chezmoi.io)" -- -b /tmp/chezmoi-bin
+/tmp/chezmoi-bin/chezmoi init --source . --apply --skip-secrets
 ```
 
-On a Mac, the first apply installs [Homebrew](https://brew.sh) if it's missing.
+Then finish with nix and 1Password: install [nix](https://determinate.systems/nix-installer/), install and sign in to the 1Password app, and on personal machines restore the age key that decrypts the fonts:
+
+```
+cd ~/code/github.com/kusold/dotfiles
+mkdir -p ~/.config/chezmoi && chmod 700 ~/.config/chezmoi
+nix develop -c op document get "chezmoi age key (personal)" --vault Dotfiles --out-file ~/.config/chezmoi/key-personal.txt && chmod 600 ~/.config/chezmoi/key-personal.txt
+nix develop -c chezmoi apply
+```
 
 ## Day to day
 - Edit files under `home/`, then `chezmoi diff` and `chezmoi apply` (or `chezmoi edit --apply <target>`).

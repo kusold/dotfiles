@@ -1,14 +1,18 @@
 #! /usr/bin/env bash
-# Fresh-machine setup: clone the dotfiles and apply them with chezmoi from nix.
+# Fresh-machine setup: install the chezmoi binary with chezmoi's official
+# install script, clone the dotfiles, and apply them. No prerequisites
+# beyond curl and git. nix (op, rage, and day-to-day chezmoi) comes after,
+# for secrets and the encrypted fonts.
 set -euo pipefail
 
 SRC="$HOME/code/github.com/kusold/dotfiles"
 
-if [ -x "$(command -v xcode-select)" ] && [ -z "$(xcode-select -p 2> /dev/null)" ]; then
+# xcode-select provides git on a fresh Mac.
+if [ "$(uname -s)" = Darwin ] && [ -x "$(command -v xcode-select)" ] && [ -z "$(xcode-select -p 2> /dev/null)" ]; then
   echo "install xcode cli tools"
   xcode-select --install
   while true; do
-    read -p "Did the installation finish?" yn
+    read -r -p "Did the installation finish?" yn || { echo; exit 1; }
     case $yn in
         [Yy]* ) break;;
         [Nn]* ) exit;;
@@ -17,9 +21,25 @@ if [ -x "$(command -v xcode-select)" ] && [ -z "$(xcode-select -p 2> /dev/null)"
   done
 fi
 
-command -v nix >/dev/null || { echo "install nix first: https://determinate.systems/nix-installer/" >&2; exit 1; }
+command -v git >/dev/null 2>&1 || { echo "install git first (xcode-select --install on macOS)" >&2; exit 1; }
 
 [ -d "$SRC/.git" ] || git clone https://github.com/kusold/dotfiles.git "$SRC"
 cd "$SRC"
-echo "Personal machine? Restore the age key first (see README), then:"
-echo "  nix develop -c chezmoi init --source \"$SRC\" --apply"
+
+# chezmoi is a single static binary; the official install script picks the
+# right release for this OS/arch and verifies its checksum. Day-to-day
+# chezmoi comes from `nix develop`, so the binary only needs to outlive
+# this script.
+BIN="$(mktemp -d)"
+trap 'rm -rf "$BIN"' EXIT
+sh -c "$(curl -fsLS https://get.chezmoi.io)" -- -b "$BIN"
+
+# --skip-secrets: 1Password secrets and the age-encrypted fonts land on
+# the next `chezmoi apply`, once nix provides op and rage. Homebrew
+# installs via a run_once script during this apply on a Mac.
+"$BIN/chezmoi" init --source "$SRC" --apply --skip-secrets
+
+echo
+echo "Next, to pick up secrets and fonts: install nix (https://determinate.systems/nix-installer/),"
+echo "sign in to 1Password, then on personal machines restore the age key (see README) and run:"
+echo "  nix develop -c chezmoi apply"
