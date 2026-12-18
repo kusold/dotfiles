@@ -1,0 +1,3 @@
+# Left in $HOME by yadm; chezmoi doesn't manage these.
+# Add .config/yadm here only once granite stops running yadm.
+bin/bootstrap

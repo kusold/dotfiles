@@ -9,3 +9,13 @@
 # Commercial fonts are age-encrypted to the personal key, macOS only.
 Library/Fonts/**
 {{- end }}
+
+{{- if ne .chezmoi.os "darwin" }}
+# macOS-only: launchd, Hammerspoon, and scripts that call macOS tools
+# (networksetup, osascript, tmutil).
+Library/**
+.config/hammerspoon/**
+bin/tor_osx
+bin/trash
+bin/timemachine_excludes
+{{- end }}

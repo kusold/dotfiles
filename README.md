@@ -4,7 +4,7 @@
 Managed with [chezmoi](https://www.chezmoi.io); `nix develop` provides chezmoi, rage, the 1Password CLI and gpg.
 
 ```
-curl --fail --silent --output ~/bootstrap https://raw.githubusercontent.com/kusold/dotfiles/main/home/bin/bootstrap && bash ~/bootstrap && rm ~/bootstrap
+curl --fail --silent --output ~/bootstrap https://raw.githubusercontent.com/kusold/dotfiles/main/scripts/bootstrap && bash ~/bootstrap && rm ~/bootstrap
 ```
 
 Or by hand:
