@@ -18,6 +18,8 @@ nix develop -c op document get "chezmoi age key (personal)" --vault Dotfiles --o
 nix develop -c chezmoi init --source . --apply
 ```
 
+On a Mac, the first apply installs [Homebrew](https://brew.sh) if it's missing.
+
 ## Day to day
 - Edit files under `home/`, then `chezmoi diff` and `chezmoi apply` (or `chezmoi edit --apply <target>`).
 - An app rewrote its config (zed, gh)? `chezmoi re-add` pulls it back into `home/`.

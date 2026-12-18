@@ -1,0 +1,12 @@
+{{- /* Installs Homebrew on a fresh Mac (formerly yadm's bootstraps/brew.sh).
+       Renders empty on Linux and when applying to a scratch destination
+       (destDir != homeDir), so Linux never runs it and isolated test applies
+       never touch the machine. */ -}}
+{{- if and (eq .chezmoi.os "darwin") (eq .chezmoi.destDir .chezmoi.homeDir) -}}
+#!/usr/bin/env bash
+set -eu
+if ! command -v brew >/dev/null 2>&1; then
+  echo "installing Homebrew"
+  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+{{- end -}}
