@@ -20,9 +20,15 @@ for os in darwin linux; do
     chezmoi execute-template --init --source "$SRC" \
       --override-data "{\"work\":$work,\"opAccount\":\"\",\"chezmoi\":{\"os\":\"linux\"}}" \
       < "$SRC/home/.chezmoi.toml.tmpl" > "$d/chezmoi.toml"
+    # The work scope renders as the one work machine so templates keyed to
+    # its hostname (e.g. npmrc's artifactory registry) are exercised too.
+    data="{\"chezmoi\":{\"os\":\"$os\"}}"
+    if [ "$work" = true ]; then
+      data="{\"chezmoi\":{\"os\":\"$os\",\"hostname\":\"mq-m-mkusold\"}}"
+    fi
     if chezmoi --source "$SRC" --config "$d/chezmoi.toml" \
          --persistent-state "$d/state.boltdb" --cache "$T/cache" \
-         --destination "$d/dst" --override-data "{\"chezmoi\":{\"os\":\"$os\"}}" \
+         --destination "$d/dst" --override-data "$data" \
          --skip-secrets --no-tty --no-pager \
          apply --dry-run --exclude=encrypted,externals >"$d/log" 2>&1; then
       echo "ok    os=$os work=$work"

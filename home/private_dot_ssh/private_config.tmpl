@@ -1,4 +1,6 @@
-{{- if .work -}}
+{{- /* Work-laptop blocks, keyed to the hostname like yadm's template did. */ -}}
+{{- $workLaptop := eq .chezmoi.hostname "mq-m-mkusold" -}}
+{{- if $workLaptop -}}
 Include {{ .chezmoi.homeDir }}/.config/colima/ssh_config
 
 {{ end -}}
@@ -12,7 +14,7 @@ Host *
   UseKeychain yes
 {{- end }}
   AddKeysToAgent yes
-{{- if .work }}
+{{- if $workLaptop }}
 
 Host github.marqeta.com
   IdentityFile ~/.ssh/mkusold@mq-m-mkusold-2026-12-17T07:16:55-0700
