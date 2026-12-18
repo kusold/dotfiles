@@ -9,7 +9,23 @@ This repo is a [chezmoi](https://www.chezmoi.io) source directory. `.chezmoiroot
 - `home/.chezmoidata/secrets.toml`: which targets are secrets, by scope. Add secrets with `scripts/dotfiles-secret`, never by committing their content.
 - `flake.nix`: `nix develop` gives chezmoi, rage, op and gpg.
 
-Never `chezmoi apply` to the real `$HOME` while testing. Use `--destination <scratch dir>`, and write `run_` scripts against `.chezmoi.destDir`, not `$HOME`.
+## Testing changes
+
+Never `chezmoi apply` to, or `chezmoi add` from, the real `$HOME` while testing. Isolate every chezmoi run in a scratch dir:
+
+```
+S=$(mktemp -d)
+chezmoi execute-template --init --source . --promptBool 'Is this the semi-trusted work machine=false' \
+  < home/.chezmoi.toml.tmpl > "$S/chezmoi.toml"
+chezmoi --source . --config "$S/chezmoi.toml" --persistent-state "$S/state.boltdb" \
+  --destination "$S/dst" --skip-secrets apply
+```
+
+- Without `--config`, chezmoi reads this machine's real config. Without `--persistent-state`, it records `run_once_`/`run_onchange_` state in the real `chezmoistate.boltdb`.
+- chezmoi finds its config through `XDG_CONFIG_HOME`, so overriding `HOME` alone does not isolate it. Always pass `--config`.
+- `--skip-secrets` keeps 1Password out of it. Never call the real `op`.
+- Render both scopes: once with `work=false` and once with `work=true`.
+- Write `run_` scripts against `.chezmoi.destDir`, not `$HOME`, so they honour `--destination`.
 
 ## Agent skills
 
