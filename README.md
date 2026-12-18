@@ -20,7 +20,8 @@ nix develop -c chezmoi init --source . --apply
 
 ## Day to day
 - Edit files under `home/`, then `chezmoi diff` and `chezmoi apply` (or `chezmoi edit --apply <target>`).
-- An app rewrote its config (lazy-lock.json, zed, gh)? `chezmoi re-add` pulls it back into `home/`.
+- An app rewrote its config (zed, gh)? `chezmoi re-add` pulls it back into `home/`.
+- Files under `linked/` are symlinked into `$HOME` (`~/.config/nvim/lazy-lock.json`), so app updates show up directly in `git diff`.
 - Secrets live in 1Password (`Dotfiles` vault, personal and work accounts). Add one with `scripts/dotfiles-secret add <personal|work> <file>`. The work machine only renders work secrets; every other machine only personal ones.
 - Large private binaries (fonts) are age-encrypted to a post-quantum key: `chezmoi add --encrypt`.
 

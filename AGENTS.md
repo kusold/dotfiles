@@ -7,6 +7,7 @@ This repo is a [chezmoi](https://www.chezmoi.io) source directory. `.chezmoiroot
 - `home/`: dotfiles under chezmoi source names (`dot_`, `private_`, `executable_`, `.tmpl`). Never edit files in `$HOME` and expect them to reach the repo; edit `home/` or run `chezmoi re-add`.
 - `home/.chezmoi.toml.tmpl`: per-machine config. `.work` is true on the semi-trusted work machine.
 - `home/.chezmoidata/secrets.toml`: which targets are secrets, by scope. Add secrets with `scripts/dotfiles-secret`, never by committing their content.
+- `linked/`: files `$HOME` symlinks to through `symlink_` templates. Editing the target edits the repo.
 - `flake.nix`: `nix develop` gives chezmoi, rage, op and gpg; `nix flake check` runs `scripts/check-render`.
 
 ## Testing changes
