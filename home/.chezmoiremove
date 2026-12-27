@@ -1,3 +1,16 @@
 # Left in $HOME by yadm; chezmoi doesn't manage these.
 # Add .config/yadm here only once granite stops running yadm.
 bin/bootstrap
+
+# ~/.zshenv used to leave ZDOTDIR unset, so login shells read ~/.zprofile
+# (brew shellenv, app CLIs — ported to env/setpath.sh) and interactive
+# shells home-manager's ~/.zshrc (fpath, history — ported to
+# env/nix-completions.sh and scripts/history.sh). Once chezmoi's .zshenv
+# sets ZDOTDIR, $ZDOTDIR/.zprofile and $ZDOTDIR/.zshrc are read instead and
+# these are dead: the brew PATH lines, home-manager's first-switch backup,
+# its last-written ~/.zshrc, and the 2023-era fzf installer file nothing
+# sources.
+.zprofile
+.zshrc
+.zshenv..bckup
+.fzf.zsh

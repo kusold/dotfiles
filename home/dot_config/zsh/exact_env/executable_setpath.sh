@@ -35,3 +35,13 @@ fi
 if [[ -d "${HOME}/.nix-profile/bin" ]]; then
   export PATH=${HOME}/.nix-profile/bin:$PATH
 fi
+
+# App CLIs their installers put on PATH (ported from ~/.zprofile, which stops
+# being read once chezmoi's .zshenv sets ZDOTDIR and $ZDOTDIR/.zprofile takes
+# over). Guarded so machines without the apps skip them.
+if [[ -d "$HOME/Library/Application Support/JetBrains/Toolbox/scripts" ]]; then
+  export PATH="$PATH:$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
+fi
+if [[ -d "/Applications/Obsidian.app/Contents/MacOS" ]]; then
+  export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
+fi

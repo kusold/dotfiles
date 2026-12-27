@@ -86,6 +86,22 @@
 	required = true
 [init]
 	defaultBranch = main
+{{- /* Credentials follow the machine: the work laptop uses Marqeta's gh
+       wrapper; elsewhere gh comes from the nix profile, with the macOS
+       keychain as a fallback. Ported from the live yadm working tree. */ -}}
+{{- if eq .chezmoi.hostname "mq-m-mkusold" }}
 [credential "https://github.marqeta.com"]
-	helper = 
+	helper =
 	helper = !/Users/mkusold/.nix-profile/bin/.gh-wrapped auth git-credential
+{{- else }}
+[credential "https://github.com"]
+	helper =
+	helper = !/etc/profiles/per-user/mike/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/etc/profiles/per-user/mike/bin/gh auth git-credential
+{{-   if eq .chezmoi.os "darwin" }}
+[credential]
+	helper = osxkeychain
+{{-   end }}
+{{- end }}
