@@ -1,0 +1,15 @@
+{{- /* chezmoi owns this file; granite's gh module concedes it (see the
+       ownership standard in granite's AGENTS.md). The work laptop adds the
+       Marqeta host, ported from granite's mkusold.nix. */ -}}
+version: '1'
+git_protocol: ssh
+editor: ''
+aliases: {}
+{{- if eq .chezmoi.hostname "mq-m-mkusold" }}
+hosts:
+  github.marqeta.com:
+    git_protocol: ssh
+    user: mkusold
+    users:
+      mkusold: null
+{{- end }}

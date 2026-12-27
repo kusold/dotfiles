@@ -107,6 +107,9 @@ fi
 #alias myip="ifconfig | grep '^[a-z0-1]*:' | cut '-d:' -f1 | xargs -I {} ipconfig getifaddr {}"
 alias myip="curl https://icanhazip.com"
 alias weather="~/dotfiles/ansiweather/ansiweather"
+# Was home-manager's neovim vimdiffAlias; granite concedes ~/.zshrc, so the
+# alias lives here now.
+alias vimdiff='nvim -d'
 # Generate a key named user@host-timestamp in ~/.ssh. Usage:
 #   ssh-keygen-strong [-t TYPE] [ssh-keygen args...]
 # Without -t: post-quantum hybrid (ML-DSA-44 + Ed25519) signature key. Needs

@@ -11,6 +11,7 @@ SAVEHIST=10000                              # The maximum number of events to sa
 #
 
 setopt BANG_HIST                            # Treat the '!' character specially during expansion.
+setopt HIST_FCNTL_LOCK                      # Lock the history file with fcntl when writing (from granite).
 setopt EXTENDED_HISTORY                     # Write the history file in the ':start:elapsed;command' format.
 setopt INC_APPEND_HISTORY                   # Write to the history file immediately, not when the shell exits.
 setopt SHARE_HISTORY                        # Share history between all sessions.
