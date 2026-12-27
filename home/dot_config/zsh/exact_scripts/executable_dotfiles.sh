@@ -3,8 +3,9 @@ autoload command_exists
 
 if command_exists lazygit; then
 	# Browse the dotfiles repo in lazygit. The cmd+shift+g rex overlay
-	# runs this too.
+	# runs this too. --path, not a positional: lazygit's positional is a
+	# panel name (status, branch, log, stash).
 	lazygit-dotfiles() {
-		lazygit "$HOME/code/github.com/kusold/dotfiles" "$@"
+		lazygit --path "$HOME/code/github.com/kusold/dotfiles" "$@"
 	}
 fi
