@@ -45,3 +45,11 @@ fi
 if [[ -d "/Applications/Obsidian.app/Contents/MacOS" ]]; then
   export PATH="$PATH:/Applications/Obsidian.app/Contents/MacOS"
 fi
+
+# granite runs home-manager as a nix-darwin/NixOS module, which links the
+# user profile here. Login shells inherit it from the system environment;
+# bare-env interactive shells (rex overlays spawn zsh -ic) need it on PATH
+# too, or every granite-installed tool looks missing.
+if [[ -d "/etc/profiles/per-user/$(id -un)/bin" ]]; then
+  export PATH="/etc/profiles/per-user/$(id -un)/bin:$PATH"
+fi
