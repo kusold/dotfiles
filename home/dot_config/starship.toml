@@ -32,3 +32,12 @@ disabled = false
 # Detect `nix shell` / `nix develop` too, not just `nix-shell`.
 [nix_shell]
 heuristic = true
+
+# Show the hostname on remote connections only: REX_BLOCK is set in every
+# terminal Rex opens, the SSH vars cover plain ssh, and a local terminal
+# matches neither. Starship 1.28's detect_env_vars is an AND-gate, not an
+# ssh_only override, so ssh_only must be false or Rex panes (no SSH_* vars)
+# would fail the is_ssh half of the gate.
+[hostname]
+ssh_only = false
+detect_env_vars = ["REX_BLOCK", "SSH_CONNECTION", "SSH_CLIENT", "SSH_TTY"]
