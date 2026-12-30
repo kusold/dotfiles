@@ -5,6 +5,11 @@
 # Starship 1.27's default $all, with its git/hg/pijul/fossil modules replaced by
 # $vcs ($all never includes $vcs, so jj would not show). Modules added in newer
 # Starship releases won't show until added here.
+#
+# $aws is dropped from the default order: it shows whenever ~/.aws/credentials
+# exists (always, for static keys). [custom.aws] below shows the region only
+# for a while after the aws CLI is actually used, via a snapshot the zsh
+# wrapper writes (~/.config/zsh/scripts/aws.sh).
 format = """
 $username$hostname$localip$shlvl$singularity$kubernetes$nats$directory$vcsh\
 $vcs$docker_context$package$bun$c$cmake$cobol$cpp$daml$dart$deno$dotnet\
@@ -12,7 +17,7 @@ $elixir$elm$erlang$fennel$fortran$gleam$golang$gradle$haskell$haxe$helm$java\
 $julia$kotlin$lua$maven$mojo$nim$nodejs$ocaml$odin$opa$perl$php$pulumi\
 $purescript$python$quarto$raku$rlang$red$ruby$rust$scala$solidity$swift\
 $terraform$typst$vlang$vagrant$xmake$zig$buf$guix_shell$nix_shell$conda$pixi\
-$meson$spack$memory_usage$aws$gcloud$openstack$azure$direnv$env_var$mise\
+$meson$spack$memory_usage$gcloud$openstack$azure$direnv$env_var$mise\
 $crystal$custom$sudo$cmd_duration$line_break$jobs$battery$time$status\
 $container$netns$os$shell$character
 """
@@ -41,3 +46,14 @@ heuristic = true
 [hostname]
 ssh_only = false
 detect_env_vars = ["REX_BLOCK", "SSH_CONNECTION", "SSH_CLIENT", "SSH_TTY"]
+
+# AWS region, but only within 15m of the last `aws` invocation (bump the
+# -mmin to change the window). The zsh wrapper (~/.config/zsh/scripts/aws.sh)
+# writes `profile|region` to $XDG_STATE_HOME/zsh/aws-context on every call;
+# without it this never shows. Renders at $custom's slot above.
+[custom.aws]
+when = 'find "${XDG_STATE_HOME:-$HOME/.local/state}/zsh/aws-context" -mmin -15 2>/dev/null | grep -q .'
+command = 'f=${XDG_STATE_HOME:-$HOME/.local/state}/zsh/aws-context; p=$(cut -d"|" -f1 "$f" 2>/dev/null); r=$(cut -d"|" -f2 "$f" 2>/dev/null); [ -n "$r" ] || exit 1; if [ "$p" != "default" ]; then echo "$p ($r)"; else echo "($r)"; fi'
+symbol = '☁️ '
+style = 'bold yellow'
+format = 'on [$symbol$output]($style) '
